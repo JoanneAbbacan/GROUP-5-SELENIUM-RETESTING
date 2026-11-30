@@ -18,9 +18,9 @@ PASSWORD = "ABCabc1234!"
 URL = "https://sortrleaddistribution-client.onrender.com/"
 
 # LEAD TEST DATA
-LEAD_NAME = "Diana Hub"
+LEAD_NAME = "Joanna Illegal Business"
 LEAD_TYPE = "Manufacturing"
-PHONE = "61 430 590 167"
+PHONE = "61 435 590 167"
 STREET = "Batumbakal Street"
 CITY = "KAHIT SAAN"
 POSTCODE = "2000"
