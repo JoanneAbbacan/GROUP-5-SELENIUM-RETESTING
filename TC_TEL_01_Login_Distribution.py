@@ -13,8 +13,8 @@ import csv
 
 # TELEMARKETER ACCOUNT
 
-EMAIL = "markdiana@gmail.com"
-PASSWORD = "Wh4tTheH3ll4n0gUst0n3t0?"
+EMAIL = "dianadalusung@gmail.com"
+PASSWORD = "DianaXDalusung123!"
 
 URL = "https://sortrleaddistribution-client.onrender.com/"
 
@@ -94,6 +94,40 @@ def get_lead_rows():
         valid_rows.append(row)
 
     return valid_rows
+
+
+def display_final_result(passed, failed, not_executed, timeout_failures, automation_errors, details):
+    final_result = "PASSED" if passed == 7 and failed == 0 else "FAILED"
+    print()
+    print("==========================================")
+    print(f"TEST {final_result}")
+    print("==========================================")
+    print("Test Case ID: TC-TEL-01")
+    print("Test Case: Login x Distribution")
+    print("Total Test Steps: 7")
+    print("Passed:", passed)
+    print("Failed:", failed)
+    print("Not Executed:", not_executed)
+    print("Timeout Failures:", timeout_failures)
+    print("Automation Errors:", automation_errors)
+    print("------------------------------------------")
+    print("Test Result Details:")
+    for detail in details:
+        print(detail)
+    print("Screenshot evidence folder:", SCREENSHOT_FOLDER)
+    print("------------------------------------------")
+    print("FINAL RESULT:", final_result)
+    print("==========================================")
+
+
+def display_exception_result(message, timeout_failures, automation_errors):
+    step = int(current_step.split()[1].rstrip(":"))
+    prior_failed = int(step == 7 and not distribution_passed)
+    display_final_result(step - 1 - prior_failed, 1 + prior_failed, 7 - step,
+                         timeout_failures, automation_errors,
+                         [f"Failed at: {current_step}", message,
+                          f"Current URL: {driver.current_url}"])
+
 
 
 try:
@@ -395,91 +429,33 @@ try:
     # FINAL TEST RESULT
     # ==========================================
 
-    print()
-    print("===================================")
-    print("TC-TEL-01: FINAL TEST RESULT")
-    print("===================================")
-
-    print("Test Case: Login x Distribution")
-    print(f"Account: {EMAIL}")
-    print("Login: PASSED")
-    print("Leads Navigation: PASSED")
-
-    print(f"Expected Leads: {EXPECTED_LEAD_COUNT}")
-    print(f"Actual Leads: {actual_lead_count}")
-
-    if distribution_passed:
-
-        print("Lead Distribution: PASSED")
-
-    else:
-
-        print("Lead Distribution: FAILED")
-
-    if details_passed:
-
-        print("Lead Record Display: PASSED")
-
-    else:
-
-        print("Lead Record Display: FAILED")
-
-    print("-----------------------------------")
-
-    if distribution_passed and details_passed:
-
-        print("FINAL RESULT: PASSED")
-        print("10 lead records are displayed.")
-
-    else:
-
-        print("FINAL RESULT: FAILED")
-        print("Lead count or record display did not match.")
-
-    print("===================================")
+    passed = 5 + int(distribution_passed) + int(details_passed)
+    failed = 7 - passed
+    display_final_result(passed, failed, 0, 0, 0, [
+        f"Account: {EMAIL}",
+        "Login: PASSED",
+        "Leads Navigation: PASSED",
+        f"Expected Leads: {EXPECTED_LEAD_COUNT}",
+        f"Actual Leads: {actual_lead_count}",
+        "Lead Distribution: " + ("PASSED" if distribution_passed else "FAILED"),
+        "Lead Record Display: " + ("PASSED" if details_passed else "FAILED"),
+        "10 lead records are displayed." if distribution_passed and details_passed else "Lead count or record display did not match.",
+        f"CSV Test Results: {csv_path}"
+    ])
 
 except TimeoutException:
-
-    print()
-    print("===================================")
-    print("TC-TEL-01: TEST FAILED")
-    print("===================================")
-    print(f"Failed at: {current_step}")
-    print("Required element did not appear in time.")
-    print("Current URL:", driver.current_url)
-    print("===================================")
-
     screenshot("Test_Failed_Timeout.png")
-
+    display_exception_result("Required element did not appear in time.", 1, 0)
     raise
 
 except AssertionError as error:
-
-    print()
-    print("===================================")
-    print("TC-TEL-01: TEST FAILED")
-    print("===================================")
-    print(f"Failed at: {current_step}")
-    print(f"Verification Error: {error}")
-    print("===================================")
-
     screenshot("Test_Failed_Assertion.png")
-
+    display_exception_result(f"Verification Error: {error}", 0, 0)
     raise
 
 except Exception as error:
-
-    print()
-    print("===================================")
-    print("TC-TEL-01: AUTOMATION ERROR")
-    print("===================================")
-    print(f"Failed at: {current_step}")
-    print(f"Error: {error}")
-    print("Current URL:", driver.current_url)
-    print("===================================")
-
     screenshot("Test_Failed_Unexpected.png")
-
+    display_exception_result(f"Error: {error}", 0, 1)
     raise
 
 finally:
