@@ -24,8 +24,8 @@ PASSWORD = "DianaXDalusung123!"
 
 # TEST DATA
 
-LEAD_NAME = "Morning Brew Cafe Demo 0793"
-LEAD_PHONE = "61 6 9204 5836"
+LEAD_NAME = "Maple Table Restaurant Demo 0509"
+LEAD_PHONE = "61 2 9696 9264"
 
 URL = "https://sortrleaddistribution-client.onrender.com/"
 
@@ -838,51 +838,6 @@ finally:
 
     not_executed = 2 - len(results)
 
-    print()
-    print("==========================================")
-    print("TOTAL TEST RESULTS")
-    print("==========================================")
-
-    print(
-        "Precondition: "
-        + (
-            "PASSED"
-            if precondition_passed
-            else "NOT SATISFIED"
-        )
-    )
-
-    print("Total Test Steps: 2")
-    print(f"Passed: {passed}")
-    print(f"Failed: {failed}")
-    print(f"Partially Verified: {partial}")
-    print(f"Timeout Failures: {timed_out}")
-    print(f"Not Executed: {not_executed}")
-
-    print("------------------------------------------")
-
-    print(f"Lead Name: {LEAD_NAME}")
-    print(f"Expected Phone Number: {LEAD_PHONE}")
-    print(f"Actual Phone Number: {actual_phone or 'N/A'}")
-    print(f"MicroSIP Call Link: {call_href or 'N/A'}")
-
-    print(
-        "Phone Number Verified: "
-        + ("YES" if phone_verified else "NO")
-    )
-
-    print(
-        "Call Link Clicked: "
-        + ("YES" if call_link_clicked else "NO")
-    )
-
-    print(
-        "Total Execution Time: "
-        f"{total_execution_time:.2f} seconds"
-    )
-
-    print("------------------------------------------")
-
     if precondition_timeout or failed > 0:
 
         final_result = "FAILED"
@@ -902,10 +857,6 @@ finally:
     else:
 
         final_result = "NOT FULLY VERIFIED"
-
-    print(f"FINAL RESULT: {final_result}")
-
-    print("MicroSIP Dial Pad Verified: " + ("YES (manual)" if microsip_verified else "NO"))
 
     # ======================================
     # EXPORT CSV TEST REPORT
@@ -942,8 +893,35 @@ finally:
         writer.writerows(results)
 
     print()
-    print(f"Test Results: {csv_path}")
+    print("==========================================")
+    print(f"TEST {final_result}")
+    print("==========================================")
+    print("Test Case ID: TC-TEL-07")
+    print("Test Case: Call Button (MicroSIP)")
+    print("Total Test Steps: 2")
+    print(f"Passed: {passed}")
+    print(f"Failed: {failed}")
+    print(f"Not Executed: {not_executed}")
+    print(f"Partially Verified: {partial}")
+    print(f"Timeout Failures: {timed_out}")
+    print("------------------------------------------")
+    print("Test Result Details:")
+    print("Precondition: " + ("PASSED" if precondition_passed else "NOT SATISFIED"))
+    print(f"Lead Name: {LEAD_NAME}")
+    print(f"Expected Phone Number: {LEAD_PHONE}")
+    print(f"Actual Phone Number: {actual_phone or 'N/A'}")
+    print(f"MicroSIP Call Link: {call_href or 'N/A'}")
+    print("Phone Number Verified: " + ("YES" if phone_verified else "NO"))
+    print("Call Link Clicked: " + ("YES" if call_link_clicked else "NO"))
+    print("MicroSIP Dial Pad Verified: " + ("YES (manual)" if microsip_verified else "NO"))
+    for result in results:
+        if result["Status"] != "PASSED":
+            print(f"Step {result['Step']}: {result['Status']} - {result['Details']}")
+    print(f"Total Execution Time: {total_execution_time:.2f} seconds")
+    print(f"CSV Test Results: {csv_path}")
     print(f"Evidence Folder: {EVIDENCE_FOLDER}")
+    print("------------------------------------------")
+    print(f"FINAL RESULT: {final_result}")
     print("==========================================")
 
     try:
