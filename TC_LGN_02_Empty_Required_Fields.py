@@ -19,7 +19,7 @@ from selenium.common.exceptions import (
 
 # TEST ACCOUNT CREDENTIALS
 EMAIL = 'jbabbacan@gmail.com'
-PASSWORD = os.getenv('TC_LGN_PASSWORD', 'ABCabc1234!')
+PASSWORD = 'ABCabc1234!'
 URL = 'https://sortrleaddistribution-client.onrender.com/'
 
 # ==========================================
