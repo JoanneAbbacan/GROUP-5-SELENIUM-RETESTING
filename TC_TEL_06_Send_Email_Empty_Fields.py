@@ -30,7 +30,7 @@ PASSWORD = "DianaXDalusung123!"
 # Email test inputs
 
 FROM_EMAIL = "dianadalusung@gmail.com"
-TO_EMAIL = "lead0793@demo-business0793.example"
+TO_EMAIL = ""  # Automatically detected from Assigned Leads
 
 SUBJECT = "Congratulations! You're Eligible for a Free Hot Water System Upgrade"
 
@@ -292,12 +292,13 @@ def open_assigned_leads():
 
 
 # ==========================================
-# FIND AUTHORIZED RECIPIENT LEAD
+# AUTOMATICALLY FIND FIRST LEAD EMAIL
 # ==========================================
 
 def find_lead_row():
 
     global selected_lead_id
+    global TO_EMAIL
 
     def locate(browser):
 
@@ -321,16 +322,34 @@ def find_lead_row():
 
             for cell in cells:
 
-                if (
-                    cell.text.strip().lower()
-                    == TO_EMAIL.lower()
+                if not cell.is_displayed():
+
+                    continue
+
+                lead_email = cell.text.strip()
+
+                if not re.fullmatch(
+                    r"[^\s@]+@[^\s@]+\.[^\s@]+",
+                    lead_email
                 ):
 
-                    return row
+                    continue
+
+                if TO_EMAIL and lead_email.lower() != TO_EMAIL.lower():
+
+                    continue
+
+                return row, lead_email
 
         return False
 
-    row = step_wait().until(locate)
+    row, detected_email = step_wait().until(locate)
+
+    if not TO_EMAIL:
+
+        TO_EMAIL = detected_email
+
+        print(f"Automatically selected email: {TO_EMAIL}")
 
     id_cells = row.find_elements(
         By.CSS_SELECTOR,
@@ -1811,41 +1830,6 @@ finally:
 
     not_executed = 5 - len(results)
 
-    print()
-    print("===================================")
-    print("TOTAL TEST RESULTS")
-    print("===================================")
-
-    print(
-        "Precondition: "
-        + (
-            "PASSED"
-            if precondition_passed
-            else "NOT SATISFIED"
-        )
-    )
-
-    print("Total Test Scenarios: 5")
-    print(f"Passed: {passed}")
-    print(f"Failed: {failed}")
-    print(f"Blocked: {blocked}")
-    print(f"Timeout Failures: {timed_out}")
-    print(f"Not Executed: {not_executed}")
-
-    print("-----------------------------------")
-
-    print(
-        "Unexpected Email Success: "
-        + ("YES" if unexpected_send else "NO DETECTED")
-    )
-
-    print(
-        f"Total Execution Time: "
-        f"{total_execution_time:.2f} seconds"
-    )
-
-    print("-----------------------------------")
-
     if not precondition_passed:
 
         final_result = "BLOCKED"
@@ -1866,7 +1850,6 @@ finally:
 
         final_result = "NOT FULLY VERIFIED"
 
-    print(f"FINAL RESULT: {final_result}")
 
     # ======================================
     # EXPORT CSV TEST REPORT
@@ -1901,9 +1884,34 @@ finally:
         writer.writerows(results)
 
     print()
-    print(f"Test Results: {csv_path}")
+    print("==========================================")
+    print(f"TEST {final_result}")
+    print("==========================================")
+    print("Test Case ID: TC-TEL-06")
+    print("Test Case: Send Email with Empty Required Fields")
+    print("Total Test Scenarios: 5")
+    print(f"Passed: {passed}")
+    print(f"Failed: {failed}")
+    print(f"Not Executed: {not_executed}")
+    print(f"Blocked: {blocked}")
+    print(f"Timeout Failures: {timed_out}")
+    print("------------------------------------------")
+    print("Test Result Details:")
+    print(f"Selected Lead Email: {TO_EMAIL or 'N/A'}")
+    print("Precondition: " + ("PASSED" if precondition_passed else "NOT SATISFIED"))
+    print("Unexpected Email Success: " + ("YES" if unexpected_send else "NO DETECTED"))
+    if final_result == "PASSED":
+        print("All required-field validation scenarios passed.")
+    else:
+        for result in results:
+            if result["Status"] != "PASSED":
+                print(f"Step {result['Step']}: {result['Status']} - {result['Details']}")
+    print(f"Total Execution Time: {total_execution_time:.2f} seconds")
+    print(f"CSV Test Results: {csv_path}")
     print(f"Evidence Folder: {EVIDENCE_FOLDER}")
-    print("===================================")
+    print("------------------------------------------")
+    print(f"FINAL RESULT: {final_result}")
+    print("==========================================")
 
     # Keep browser open for inspection.
 
