@@ -564,28 +564,31 @@ finally:
         for row in results
     )
 
+    final_result = "PASSED" if passed == len(SCENARIOS) and failed == 0 else "FAILED"
     print()
     print("==========================================")
-    print("TOTAL TEST RESULTS")
+    print(f"TEST {final_result}")
     print("==========================================")
+    print("Test Case ID: TC-LGN-02")
+    print("Test Case: Empty Required Fields")
     print("Total Test Scenarios:", len(SCENARIOS))
     print("Passed:", passed)
     print("Failed:", failed)
+    print("Not Executed:", not_executed)
     print("Timeout Failures:", timeout_failures)
     print("Automation Errors:", automation_errors)
-    print("Not Executed:", not_executed)
     print("------------------------------------------")
-
-    if passed == len(SCENARIOS) and failed == 0:
-        print("FINAL RESULT: PASSED")
+    print("Test Result Details:")
+    if final_result == "PASSED":
         print("All required-field validation scenarios passed.")
     else:
-        print("FINAL RESULT: FAILED")
-        print("One or more required-field validation scenarios failed or were not executed.")
-
+        print("One or more scenarios failed or were not executed.")
+        for row in results:
+            if row[1] == "FAILED":
+                print(f"{row[0]}: {row[2]}")
+    print("Screenshot evidence folder:", FOLDER)
     print("------------------------------------------")
-    print("CSV Test Results:", os.path.join(FOLDER, "TC-LGN-02_Test_Results.csv"))
-    print("Evidence Folder:", FOLDER)
+    print(f"FINAL RESULT: {final_result}")
     print("==========================================")
     try:
         # Keep the browser open for verification.
