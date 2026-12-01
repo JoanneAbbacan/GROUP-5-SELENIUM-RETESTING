@@ -2211,47 +2211,6 @@ finally:
 
     not_executed = 15 - len(results)
 
-    print()
-    print("===================================")
-    print("TOTAL TEST RESULTS")
-    print("===================================")
-
-    print(
-        "Precondition: "
-        + (
-            "PASSED"
-            if precondition_passed
-            else "NOT SATISFIED"
-        )
-    )
-
-    print("Total Test Steps: 15")
-    print(f"Passed: {passed}")
-    print(f"Failed: {failed}")
-    print(f"Timeout Failures: {timed_out}")
-    print(f"Not Executed: {not_executed}")
-
-    print("-----------------------------------")
-
-    print(
-        f"Original Leads: {len(original_leads)}"
-    )
-
-    print(
-        f"Confirmed Updated Leads: {len(updated_leads)}"
-    )
-
-    print(
-        f"Newly Distributed Leads: {len(new_leads)}"
-    )
-
-    print(
-        f"Total Execution Time: "
-        f"{total_execution_time:.2f} seconds"
-    )
-
-    print("-----------------------------------")
-
     if not precondition_passed:
 
         final_result = "BLOCKED"
@@ -2268,7 +2227,6 @@ finally:
 
         final_result = "NOT FULLY VERIFIED"
 
-    print(f"FINAL RESULT: {final_result}")
 
     # ======================================
     # EXPORT TEST RESULTS CSV
@@ -2367,11 +2325,39 @@ finally:
             ])
 
     print()
-    print(f"Test Results: {csv_path}")
-    print(f"Original Leads: {original_csv}")
-    print(f"New Leads: {new_csv}")
+    print("==========================================")
+    print(f"TEST {final_result}")
+    print("==========================================")
+    print("Test Case ID: TC-TEL-04")
+    print("Test Case: Update 10 Leads x Distribution")
+    print("Total Test Steps: 15")
+    print(f"Passed: {passed}")
+    print(f"Failed: {failed}")
+    print(f"Not Executed: {not_executed}")
+    print(f"Timeout Failures: {timed_out}")
+    print("------------------------------------------")
+    print("Test Result Details:")
+    print("Precondition: " + ("PASSED" if precondition_passed else "NOT SATISFIED"))
+    print(f"Original Leads: {len(original_leads)}")
+    print(f"Confirmed Updated Leads: {len(updated_leads)}")
+    print(f"Newly Distributed Leads: {len(new_leads)}")
+    for step_number, label in [(14, "New Batch Verification"), (15, "Archive Verification")]:
+        step_result = next((r for r in results if r["Step"] == step_number), None)
+        print(f"{label}: {step_result['Status'] if step_result else 'NOT EXECUTED'}")
+    if final_result != "PASSED":
+        for result in results:
+            if result["Status"] != "PASSED":
+                print(f"Step {result['Step']}: {result['Status']} - {result['Details']}")
+        if not precondition_passed:
+            print(f"Stopped at: {current_step}")
+    print(f"Total Execution Time: {total_execution_time:.2f} seconds")
+    print(f"CSV Test Results: {csv_path}")
+    print(f"Original Leads CSV: {original_csv}")
+    print(f"New Leads CSV: {new_csv}")
     print(f"Evidence Folder: {EVIDENCE_FOLDER}")
-    print("===================================")
+    print("------------------------------------------")
+    print(f"FINAL RESULT: {final_result}")
+    print("==========================================")
 
     # Keep browser open for inspection.
 
