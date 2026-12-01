@@ -23,8 +23,8 @@ from selenium.common.exceptions import (
 
 # LOGIN CREDENTIALS
 
-EMAIL = "markdiana@gmail.com"
-PASSWORD = "Wh4tTheH3ll4n0gUst0n3t0?"
+EMAIL = "dianadalusung@gmail.com"
+PASSWORD = "DianaXDalusung123!"
 
 URL = "https://sortrleaddistribution-client.onrender.com/"
 
@@ -40,10 +40,7 @@ scenario_deadline = None
 # DESIGNATED SELENIUM TEST LEADS
 # ==========================================
 
-TEST_LEAD_IDS = [
-    "e0a5"
-    
-]
+TEST_LEAD_IDS = []
 
 used_leads = set()
 
@@ -89,7 +86,7 @@ FIELD_LABELS = {
     "postcode": "Postcode",
     "emailaddress": "Email Address",
     "calldisposition": "Call Disposition",
-    "remarks": "REMARKS"
+    "remarks": "Remarks"
 }
 
 DROPDOWN_FIELDS = [
@@ -311,18 +308,6 @@ def open_leads():
 
 def find_test_lead():
 
-    available_ids = [
-        lead_id
-        for lead_id in TEST_LEAD_IDS
-        if lead_id not in used_leads
-    ]
-
-    if not available_ids:
-
-        raise AssertionError(
-            "No unused designated test leads remain."
-        )
-
     def locate(browser):
 
         check_timer()
@@ -332,31 +317,40 @@ def find_test_lead():
             ROW_SELECTOR
         )
 
-        for lead_id in available_ids:
+        for row in rows:
 
-            for row in rows:
+            if not row.is_displayed():
+                continue
 
-                if not row.is_displayed():
+            cells = row.find_elements(
+                By.CSS_SELECTOR,
+                "td, [role='cell'], [role='gridcell']"
+            )
 
+            for cell in cells:
+
+                lead_id = cell.text.strip()
+
+                if not re.fullmatch(r"[a-fA-F0-9]{4}", lead_id):
                     continue
 
-                cells = row.find_elements(
-                    By.CSS_SELECTOR,
-                    "td, [role='cell'], "
-                    "[role='gridcell']"
-                )
+                if lead_id in used_leads:
+                    continue
 
-                for cell in cells:
+                if TEST_LEAD_IDS and lead_id not in TEST_LEAD_IDS:
+                    continue
 
-                    if cell.text.strip() == lead_id:
-
-                        return lead_id, row
+                return lead_id, row
 
         return False
 
-    lead_id, row = scenario_wait().until(
-        locate
-    )
+    if TEST_LEAD_IDS and TEST_LEAD_IDS[0] in used_leads:
+        raise AssertionError("No unused designated test leads remain.")
+
+    lead_id, row = scenario_wait().until(locate)
+
+    if not TEST_LEAD_IDS:
+        TEST_LEAD_IDS.append(lead_id)
 
     print(f"Automatically selected lead: {lead_id}")
 
@@ -508,13 +502,38 @@ def get_field(field_name):
     form = get_form()
 
     aliases = {
-        "name": ["name"],
-        "phonenumber": ["phonenumber"],
-        "streetaddress": ["streetaddress"],
-        "city": ["city"],
-        "postcode": ["postcode"],
-        "emailaddress": ["emailaddress"],
-        "remarks": ["remarks"]
+        "name": [
+            "name",
+            "leadName",
+            "leadname"
+        ],
+        "phonenumber": [
+            "phonenumber",
+            "phoneNumber",
+            "phone"
+        ],
+        "streetaddress": [
+            "streetaddress",
+            "streetAddress",
+            "street"
+        ],
+        "city": [
+            "city"
+        ],
+        "postcode": [
+            "postcode",
+            "postCode",
+            "postalCode"
+        ],
+        "emailaddress": [
+            "emailaddress",
+            "emailAddress",
+            "email"
+        ],
+        "remarks": [
+            "remarks",
+            "remark"
+        ]
     }
 
     for name in aliases.get(
@@ -2487,24 +2506,6 @@ finally:
 
     not_executed = 15 - len(results)
 
-    print("===================================")
-    print("TOTAL TEST RESULTS")
-    print("===================================")
-
-    print("Total Test Steps: 15")
-    print(f"Passed: {passed}")
-    print(f"Failed: {failed}")
-    print(f"Blocked: {blocked}")
-    print(f"Timeout Failures: {timed_out}")
-    print(f"Not Executed: {not_executed}")
-
-    print(
-        f"Total Execution Time: "
-        f"{total_execution_time:.2f} seconds"
-    )
-
-    print("-----------------------------------")
-
     if failed > 0 or main_failed:
 
         final_result = "FAILED"
@@ -2517,7 +2518,6 @@ finally:
 
         final_result = "NOT FULLY VERIFIED"
 
-    print(f"FINAL RESULT: {final_result}")
 
     # ==========================================
     # EXPORT CSV REPORT
@@ -2552,9 +2552,37 @@ finally:
         writer.writerows(results)
 
     print()
-    print(f"Results exported to: {csv_path}")
-    print(f"Evidence folder: {SCREENSHOT_FOLDER}")
-    print("===================================")
+    print("==========================================")
+    print(f"TEST {final_result}")
+    print("==========================================")
+    print("Test Case ID: TC-TEL-03")
+    print("Test Case: Update Lead with Empty Required Fields")
+    print("Total Test Steps: 15")
+    print(f"Passed: {passed}")
+    print(f"Failed: {failed}")
+    print(f"Not Executed: {not_executed}")
+    print(f"Blocked: {blocked}")
+    print(f"Timeout Failures: {timed_out}")
+    print("------------------------------------------")
+    print("Test Result Details:")
+    print("Selected Lead ID:", TEST_LEAD_IDS[0] if TEST_LEAD_IDS else "N/A")
+
+    if final_result == "PASSED":
+        print("All 15 test steps completed.")
+        print("Required-field validation scenarios passed.")
+        print("Valid lead update completed successfully.")
+    else:
+        for result in results:
+            if result["Status"] != "PASSED":
+                print(f"Step {result['Step']}: {result['Status']}")
+                print(f"Details: {result['Details']}")
+
+    print(f"Total Execution Time: {total_execution_time:.2f} seconds")
+    print(f"CSV Test Results: {csv_path}")
+    print(f"Evidence Folder: {SCREENSHOT_FOLDER}")
+    print("------------------------------------------")
+    print(f"FINAL RESULT: {final_result}")
+    print("==========================================")
 
     # Keep browser open for final inspection
 
