@@ -26,7 +26,7 @@ URL = "https://sortrleaddistribution-client.onrender.com/"
 EMAIL = "dianadalusung@gmail.com"
 PASSWORD = "DianaXDalusung123!"
 
-RECIPIENT = "lead0793@demo-business0793.example"
+RECIPIENT = "lead0509@demo-business0509.example"
 
 TARGET_SUBJECT = "Congratulations! You're Eligible for a Free Hot Water System Upgrade"
 TELEMARKETER_NAME = "Diana Dalusung"
@@ -1749,64 +1749,6 @@ finally:
 
     not_executed = 5 - len(results)
 
-    print()
-    print("===================================")
-    print("TOTAL TEST RESULTS")
-    print("===================================")
-
-    print(
-        "Precondition: "
-        + (
-            "PASSED"
-            if precondition_passed
-            else "NOT SATISFIED"
-        )
-    )
-
-    print("Total Test Steps: 5")
-    print(f"Passed: {passed}")
-    print(f"Failed: {failed}")
-    print(f"Timeout Failures: {timed_out}")
-    print(f"Not Executed: {not_executed}")
-
-    print("-----------------------------------")
-
-    print(
-        f"Lead ID: "
-        f"{selected_lead_id or 'N/A'}"
-    )
-
-    print(
-        f"Lead Name: "
-        f"{selected_lead_name or 'N/A'}"
-    )
-
-    print(f"Recipient: {RECIPIENT}")
-
-    print(
-        f"Subject: "
-        f"{selected_subject or 'N/A'}"
-    )
-
-    print(f"Email Body: {EMAIL_BODY}")
-
-    print(
-        "Email Send Confirmed: "
-        + ("YES" if email_sent else "NO")
-    )
-
-    print(
-        "Matching Email Record Found: "
-        + ("YES" if email_verified else "NO")
-    )
-
-    print(
-        f"Total Execution Time: "
-        f"{total_execution_time:.2f} seconds"
-    )
-
-    print("-----------------------------------")
-
     if not precondition_passed:
 
         final_result = "BLOCKED"
@@ -1823,7 +1765,6 @@ finally:
 
         final_result = "NOT FULLY VERIFIED"
 
-    print(f"FINAL RESULT: {final_result}")
 
     # ======================================
     # EXPORT TEST RESULTS CSV
@@ -1902,10 +1843,35 @@ finally:
         ])
 
     print()
-    print(f"Test Results: {csv_path}")
-    print(f"Email Details: {email_csv}")
+    print("==========================================")
+    print(f"TEST {final_result}")
+    print("==========================================")
+    print("Test Case ID: TC-TEL-05")
+    print("Test Case: Send Email")
+    print("Total Test Steps: 5")
+    print(f"Passed: {passed}")
+    print(f"Failed: {failed}")
+    print(f"Not Executed: {not_executed}")
+    print(f"Timeout Failures: {timed_out}")
+    print("------------------------------------------")
+    print("Test Result Details:")
+    print("Precondition: " + ("PASSED" if precondition_passed else "NOT SATISFIED"))
+    print(f"Lead ID: {selected_lead_id or 'N/A'}")
+    print(f"Lead Name: {selected_lead_name or 'N/A'}")
+    print(f"Recipient: {RECIPIENT}")
+    print(f"Subject: {selected_subject or 'N/A'}")
+    print("Email Send Confirmed: " + ("YES" if email_sent else "NO"))
+    print("Matching Email Record Found: " + ("YES" if email_verified else "NO"))
+    print(f"Total Execution Time: {total_execution_time:.2f} seconds")
+    for result in results:
+        if result["Status"] == "FAILED":
+            print(f"Failed Step {result['Step']}: {result['Details']}")
+    print(f"CSV Test Results: {csv_path}")
+    print(f"Email Details CSV: {email_csv}")
     print(f"Evidence Folder: {EVIDENCE_FOLDER}")
-    print("===================================")
+    print("------------------------------------------")
+    print(f"FINAL RESULT: {final_result}")
+    print("==========================================")
 
     try:
 
